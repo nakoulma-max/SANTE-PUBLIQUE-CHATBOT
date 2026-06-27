@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chatbot d'information sur Santé Publique – Burkina Faso</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Nunito:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --vert: hsl(229, 88%, 32%);
+            --vert-clair: #2EA55A;
+            --rouge: #C0392B;
+            --or: hsl(325, 71%, 52%);
+            --fond: #F0F4F1;
+            --blanc: #FFFFFF;
+            --gris: #6B7A72;
+            --gris-clair: #E5EDE8;
+            --ombre: 0 4px 20px rgba(27,122,62,0.12);
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: var(--fond);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ── HEADER (identique à votre version) ── */
+        header {
+            background: linear-gradient(135deg, var(--vert) 0%, #145C30 100%);
+            color: var(--blanc);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.2);
+        }
+
+        .header-top {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 24px;
+        }
+
+        .logo-cercle {
+            width: 50px; height: 50px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 26px;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+
+        .header-texte h1 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.25rem; font-weight: 700;
+        }
+
+        .header-texte p { font-size: 0.78rem; opacity: 0.8; }
+
+        .badge-ligne { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+
+        .badge {
+            background: rgba(255,255,255,0.18);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white; font-size: 0.7rem;
+            padding: 3px 10px; border-radius: 20px;
+        }
+
+        .badge.actif { background: var(--or); color: #333; border-color: var(--or); }
+
+        /* Nom utilisateur + boutons header */
+        .nom-user {
+            font-size: 0.78rem; font-weight: 600;
+            background: rgba(255,255,255,0.15);
+            padding: 4px 12px; border-radius: 20px; color: white;
+        }
+
+        .btn-header {
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white; font-size: 0.7rem;
+            padding: 4px 11px; border-radius: 20px;
+            cursor: pointer; font-family: 'Nunito', sans-serif;
+            text-decoration: none; display: inline-block;
+            transition: background 0.2s;
+        }
+        .btn-header:hover { background: rgba(255,255,255,0.28); }
+
+        /* ── NOTIFICATIONS (identique) ── */
+        .notif-bar {
+            background: var(--or);
+            color: #333; font-size: 0.8rem; font-weight: 600;
+            padding: 7px 24px;
+            display: flex; align-items: center; gap: 10px;
+        }
+
+        .notif-scroll { flex: 1; overflow: hidden; }
+
+        .notif-texte {
+            white-space: nowrap;
+            display: inline-block;
+            animation: scroll-left 22s linear infinite;
+        }
+
+        @keyframes scroll-left {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+
+        /* ── CHAT CONTENEUR (identique) ── */
+        .chat-conteneur {
+            flex: 1; display: flex; flex-direction: column;
+            max-width: 1100px; margin: 20px auto;
+            width: 100%; background: white;
+            border-radius: 20px; box-shadow: var(--ombre);
+            overflow: hidden;
+        }
+
+        /* ── BANDEAU HISTORIQUE ── */
+        #bandeau-historique {
+            background: #EBF5FB;
+            border-bottom: 1px solid #AED6F1;
+            padding: 9px 20px;
+            display: none;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.82rem;
+            color: #1A5276;
+            font-weight: 600;
+        }
+
+        .btn-hist {
+            padding: 4px 12px; border-radius: 8px;
+            border: none; cursor: pointer;
+            font-family: 'Nunito', sans-serif;
+            font-size: 0.75rem; font-weight: 700;
+        }
+
+        .btn-hist.afficher { background: #1A5276; color: white; }
+        .btn-hist.ignorer  { background: #AED6F1; color: #1A5276; }
+
+        /* ── MESSAGES (identique + séparateur) ── */
+        .chat-messages {
+            flex: 1; padding: 20px;
+            overflow-y: auto;
+            display: flex; flex-direction: column;
+            gap: 15px;
+            min-height: 420px; max-height: 520px;
+        }
+
+        .chat-messages::-webkit-scrollbar { width: 5px; }
+        .chat-messages::-webkit-scrollbar-thumb { background: var(--gris-clair); border-radius: 10px; }
+
+        .separateur {
+            text-align: center; font-size: 0.72rem;
+            color: var(--gris); padding: 4px 0;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .separateur::before, .separateur::after {
+            content: ''; flex: 1; height: 1px; background: var(--gris-clair);
+        }
+
+        .message-groupe { display: flex; gap: 10px; align-items: flex-end; }
+        .message-groupe.user { flex-direction: row-reverse; }
+
+        .avatar {
+            width: 36px; height: 36px; border-radius: 50%;
+            display: flex; justify-content: center; align-items: center;
+        }
+
+        .avatar.bot  { background: var(--vert); color: white; }
+        .avatar.user { background: #3498db; color: white; }
+
+        .bulle {
+            max-width: 70%; padding: 12px 16px;
+            border-radius: 18px; line-height: 1.6;
+            font-size: 0.88rem;
+        }
+
+        .bulle.bot  { background: var(--fond); }
+        .bulle.user { background: var(--vert); color: white; }
+        .bulle.bot strong { color: hsl(229, 88%, 32%); }
+        .bulle.historique { opacity: 0.7; }
+
+        .horodatage {
+            font-size: 0.66rem; color: var(--gris);
+            margin-top: 3px; text-align: center;
+        }
+
+        /* Indicateur frappe */
+        .frappe {
+            display: flex; align-items: center; gap: 4px;
+            padding: 10px 16px; background: var(--fond);
+            border-radius: 18px; width: fit-content;
+        }
+        .frappe span {
+            width: 7px; height: 7px; background: var(--gris);
+            border-radius: 50%;
+            animation: rebond 1.2s ease-in-out infinite;
+        }
+        .frappe span:nth-child(2) { animation-delay: 0.2s; }
+        .frappe span:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes rebond {
+            0%,80%,100% { transform:scale(0.6); opacity:0.4; }
+            40%          { transform:scale(1);   opacity:1; }
+        }
+
+        /* ── SAISIE (identique) ── */
+        .chat-saisie {
+            display: flex; padding: 15px;
+            border-top: 1px solid var(--gris-clair);
+        }
+
+        #input-msg {
+            flex: 1; padding: 12px 18px;
+            border-radius: 30px;
+            border: 2px solid var(--gris-clair);
+            outline: none;
+            font-family: 'Nunito', sans-serif;
+            font-size: 0.9rem;
+            transition: border-color 0.2s;
+        }
+        #input-msg:focus { border-color: var(--vert-clair); }
+
+        #btn-envoyer {
+            margin-left: 10px;
+            width: 45px; height: 45px;
+            border-radius: 50%; border: none;
+            background: var(--vert); color: white;
+            cursor: pointer; font-size: 18px;
+            transition: transform 0.15s;
+        }
+        #btn-envoyer:hover { transform: scale(1.08); }
+
+        /* ── FOOTER ── */
+        footer {
+            text-align: center; padding: 10px;
+            font-size: 0.73rem; color: var(--gris);
+            background: white;
+            border-top: 1px solid var(--gris-clair);
+        }
+    </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+    <div class="header-top">
+        <div class="logo-cercle">🏥</div>
+
+        <div class="header-texte">
+            <h1>SantéBot Burkina Faso</h1>
+            <p>Chatbot d'information sur la santé publique</p>
+        </div>
+
+        <div class="badge-ligne">
+            {% if nom %}
+            <span class="nom-user">👤 {{ nom }}</span>
+            {% endif %}
+            <div class="badge actif">● En ligne</div>
+            <div class="badge">UVBF – 2025/2026</div>
+            <a href="/admin" target="_blank" class="btn-header">📊 Dashboard</a>
+            <a href="/logout" class="btn-header">Quitter</a>
+        </div>
+    </div>
+
+    <!-- Notifications défilantes -->
+    {% if notifications %}
+    <div class="notif-bar">
+        <span>📢</span>
+        <div class="notif-scroll">
+            <div class="notif-texte">
+                {% for n in notifications %}
+                    ⚡ {{ n.titre }} &nbsp;&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="notif-bar">
+        <span>📢</span>
+        <div class="notif-scroll">
+            <div class="notif-texte">
+                ⚡ Campagne de vaccination – Amenez vos enfants au CSPS &nbsp;│&nbsp;
+                ⚡ Saison du paludisme – Dormez sous moustiquaire &nbsp;│&nbsp;
+                ⚡ Journée mondiale de l'hygiène – Lavez-vous les mains &nbsp;│&nbsp;
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</header>
+
+<!-- ZONE CHAT -->
+<div class="chat-conteneur">
+
+    <!-- Bandeau historique (affiché si messages précédents) -->
+    {% if messages %}
+    <div id="bandeau-historique" style="display:flex;">
+        <span>📜</span>
+        <span>Vous avez <strong>{{ messages|length }} message(s)</strong> dans votre historique.</span>
+        <button class="btn-hist afficher" onclick="afficherHistorique()">Afficher</button>
+        <button class="btn-hist ignorer"  onclick="cacherBandeau()">Ignorer</button>
+    </div>
+    {% endif %}
+
+    <div class="chat-messages" id="chat-messages">
+
+        <!-- Message de bienvenue -->
+        <div class="message-groupe bot">
+            <div class="avatar bot">🤖</div>
+            <div class="bulle bot">
+                👋 Bonjour <strong>{{ nom }}</strong> ! Je suis <strong>SantéBot</strong>, votre assistant santé au Burkina Faso.<br><br>
+                Je peux vous informer sur :
+                • 🦟 Le <strong>paludisme</strong>
+                • 💉 La <strong>vaccination</strong>
+                • 🧼 L'<strong>hygiène</strong>
+                • ⚠️ Le <strong>choléra</strong>
+                • 🔴 Le <strong>VIH/SIDA</strong>
+                • 🥗 La <strong>nutrition</strong>
+                • 👶 La <strong>maternité</strong><br><br>
+                Posez-moi votre question !
+            </div>
+        </div>
+
+    </div>
+
+    <div class="chat-saisie">
+        <input type="text" id="input-msg" placeholder="Posez votre question..."
+               onkeydown="if(event.key==='Enter') envoyerMessage()">
+        <button id="btn-envoyer" onclick="envoyerMessage()">➤</button>
+    </div>
+
+</div>
+
+<footer>
+    SantéBot © 2026 – Université Virtuelle du Burkina Faso &nbsp;|&nbsp; Licence 3 – Modélisation, Simulation et Calcul Scientifique
+</footer>
+
+<!-- DONNÉES HISTORIQUE depuis Flask -->
+<script>
+var historiqueMessages = {{ messages | tojson }};
+</script>
+
+<script>
+function heureActuelle() {
+    return new Date().toLocaleTimeString("fr-FR", {hour:"2-digit", minute:"2-digit"});
+}
+
+function ajouterMessage(html, type, heure, estHistorique) {
+    var zone = document.getElementById("chat-messages");
+
+    var groupe = document.createElement("div");
+    groupe.className = "message-groupe " + type;
+
+    var avatar = document.createElement("div");
+    avatar.className = "avatar " + type;
+    avatar.textContent = type === "bot" ? "🤖" : "👤";
+
+    var col = document.createElement("div");
+
+    var bulle = document.createElement("div");
+    bulle.className = "bulle " + type + (estHistorique ? " historique" : "");
+
+    // Formatage markdown **gras**
+    var texte = html
+        .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+        .replace(/\n/g, "<br>");
+
+    if (type === "user") {
+        bulle.textContent = html;
+    } else {
+        bulle.innerHTML = texte;
+    }
+
+    var hdtg = document.createElement("div");
+    hdtg.className = "horodatage";
+    hdtg.textContent = heure || heureActuelle();
+
+    col.appendChild(bulle);
+    col.appendChild(hdtg);
+    groupe.appendChild(avatar);
+    groupe.appendChild(col);
+    zone.appendChild(groupe);
+    zone.scrollTop = zone.scrollHeight;
+}
+
+// ── HISTORIQUE ──
+function afficherHistorique() {
+    cacherBandeau();
+    var zone = document.getElementById("chat-messages");
+
+    var sep1 = document.createElement("div");
+    sep1.className = "separateur";
+    sep1.textContent = "─── Historique de vos conversations précédentes ───";
+    zone.appendChild(sep1);
+
+    historiqueMessages.forEach(function(m) {
+        // m = [auteur, contenu, timestamp]
+        var auteur  = m[0];
+        var contenu = m[1];
+        var ts      = m[2] ? new Date(m[2]).toLocaleString("fr-FR", {day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}) : "";
+        ajouterMessage(contenu, auteur, ts, true);
+    });
+
+    var sep2 = document.createElement("div");
+    sep2.className = "separateur";
+    sep2.textContent = "─── Nouvelle conversation ───";
+    zone.appendChild(sep2);
+
+    zone.scrollTop = zone.scrollHeight;
+}
+
+function cacherBandeau() {
+    var b = document.getElementById("bandeau-historique");
+    if (b) b.style.display = "none";
+}
+
+// ── INDICATEUR FRAPPE ──
+function afficherFrappe() {
+    var zone = document.getElementById("chat-messages");
+    var div = document.createElement("div");
+    div.className = "message-groupe bot";
+    div.id = "frappe-ind";
+
+    var av = document.createElement("div");
+    av.className = "avatar bot";
+    av.textContent = "🤖";
+
+    var fr = document.createElement("div");
+    fr.className = "frappe";
+    fr.innerHTML = "<span></span><span></span><span></span>";
+
+    div.appendChild(av);
+    div.appendChild(fr);
+    zone.appendChild(div);
+    zone.scrollTop = zone.scrollHeight;
+}
+
+function cacherFrappe() {
+    var el = document.getElementById("frappe-ind");
+    if (el) el.remove();
+}
+
+// ── ENVOYER MESSAGE ──
+async function envoyerMessage(text) {
+    var input = document.getElementById("input-msg");
+    var msg = text || input.value.trim();
+    if (!msg) return;
+
+    ajouterMessage(msg, "user", heureActuelle(), false);
+    input.value = "";
+    afficherFrappe();
+
+    try {
+        var res = await fetch("/chat", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({message: msg})
+        });
+        var data = await res.json();
+        cacherFrappe();
+        ajouterMessage(data.reponse, "bot", heureActuelle(), false);
+    } catch(e) {
+        cacherFrappe();
+        ajouterMessage("⚠️ Erreur de connexion. Vérifiez que Flask est bien lancé.", "bot", heureActuelle(), false);
+    }
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Admin – SantéBot</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Nunito:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        :root {
+            --vert: hsl(229,88%,32%);
+            --vert-clair:#2EA55A; --rouge:#C0392B;
+            --or:hsl(325,71%,52%); --fond:#F0F4F1;
+            --gris:#6B7A72; --gris-clair:#E5EDE8;
+        }
+        body { font-family:'Nunito',sans-serif; background:var(--fond); min-height:100vh; }
+
+        header {
+            background:linear-gradient(135deg,var(--vert) 0%,#145C30 100%);
+            color:white; padding:16px 30px;
+            display:flex; align-items:center; gap:14px;
+            box-shadow:0 2px 12px rgba(0,0,0,0.2);
+        }
+        header h1 { font-family:'Poppins',sans-serif; font-size:1.2rem; font-weight:700; }
+        header p { font-size:0.78rem; opacity:0.8; }
+        .badge-admin { background:var(--or); color:#333; font-size:0.7rem; font-weight:700; padding:4px 12px; border-radius:20px; margin-left:auto; }
+        .btn-retour { background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.3); color:white; padding:5px 14px; border-radius:20px; text-decoration:none; font-size:0.78rem; }
+        .btn-retour:hover { background:rgba(255,255,255,0.25); }
+
+        .conteneur { max-width:1100px; margin:24px auto; padding:0 20px; }
+
+        /* STATS */
+        .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:24px; }
+        .stat { background:white; border-radius:16px; padding:22px; box-shadow:0 4px 20px rgba(0,0,0,0.07); text-align:center; }
+        .stat .chiffre { font-family:'Poppins',sans-serif; font-size:2.4rem; font-weight:700; color:var(--vert); }
+        .stat .label { font-size:0.8rem; color:var(--gris); margin-top:4px; }
+
+        /* SECTION */
+        .section { background:white; border-radius:16px; padding:22px; box-shadow:0 4px 20px rgba(0,0,0,0.07); margin-bottom:20px; }
+        .section h2 { font-family:'Poppins',sans-serif; font-size:0.95rem; font-weight:700; color:var(--vert); margin-bottom:16px; }
+
+        table { width:100%; border-collapse:collapse; }
+        th { padding:10px 14px; text-align:left; font-size:0.75rem; font-weight:700; color:var(--gris); text-transform:uppercase; letter-spacing:0.5px; background:var(--fond); }
+        td { padding:10px 14px; font-size:0.84rem; border-bottom:1px solid var(--gris-clair); color:#2d3e35; }
+        tr:last-child td { border-bottom:none; }
+        tr:hover td { background:#f9fdfb; }
+
+        .btn-voir { background:var(--vert); color:white; border:none; padding:4px 12px; border-radius:8px; cursor:pointer; font-size:0.74rem; font-family:'Nunito',sans-serif; font-weight:600; }
+        .btn-voir:hover { background:var(--vert-clair); }
+
+        .tag { font-size:0.68rem; font-weight:700; padding:2px 8px; border-radius:10px; }
+        .tag.user { background:#EBF5FB; color:#2980B9; }
+        .tag.bot  { background:#EAFAF1; color:#1B7A3E; }
+
+        .msg-row { display:flex; gap:10px; padding:9px 0; border-bottom:1px solid var(--gris-clair); align-items:flex-start; }
+        .msg-row:last-child { border-bottom:none; }
+        .msg-texte { flex:1; font-size:0.82rem; color:#2d3e35; }
+        .msg-date  { font-size:0.68rem; color:var(--gris); flex-shrink:0; }
+
+        /* MODAL */
+        #modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:999; align-items:center; justify-content:center; }
+        #modal.ouvert { display:flex; }
+        .modal-box { background:white; border-radius:20px; padding:28px; width:90%; max-width:580px; max-height:80vh; overflow-y:auto; }
+        .modal-box h3 { font-family:'Poppins',sans-serif; color:var(--vert); margin-bottom:16px; }
+        .m-ligne { display:flex; gap:8px; margin-bottom:10px; align-items:flex-start; }
+        .m-ligne.user { flex-direction:row-reverse; }
+        .m-av { font-size:18px; flex-shrink:0; }
+        .m-bulle { max-width:75%; padding:8px 13px; border-radius:14px; font-size:0.82rem; line-height:1.5; }
+        .m-bulle.bot  { background:var(--fond); }
+        .m-bulle.user { background:var(--vert); color:white; }
+        .m-date { font-size:0.64rem; color:var(--gris); margin-top:2px; }
+        .btn-fermer { background:var(--rouge); color:white; border:none; padding:8px 20px; border-radius:10px; cursor:pointer; font-family:'Nunito',sans-serif; font-weight:600; display:block; width:100%; margin-top:16px; }
+
+        @media(max-width:600px) { .stats{grid-template-columns:1fr 1fr;} }
+    </style>
+</head>
+<body>
+
+<header>
+    <div>🏥</div>
+    <div>
+        <h1>Dashboard Administrateur</h1>
+        <p>SantéBot – Burkina Faso</p>
+    </div>
+    <div class="badge-admin">⚙️ ADMIN</div>
+    <a href="/" class="btn-retour">← Retour au chatbot</a>
+</header>
+
+<div class="conteneur">
+
+    <!-- STATS -->
+    <div class="stats">
+        <div class="stat">
+            <div class="chiffre">{{ stats.nb_utilisateurs }}</div>
+            <div class="label">👥 Utilisateurs inscrits</div>
+        </div>
+        <div class="stat">
+            <div class="chiffre">{{ stats.nb_questions }}</div>
+            <div class="label">❓ Questions posées</div>
+        </div>
+        <div class="stat">
+            <div class="chiffre">{{ stats.nb_messages }}</div>
+            <div class="label">💬 Messages au total</div>
+        </div>
+    </div>
+
+    <!-- UTILISATEURS -->
+    <div class="section">
+        <h2>👥 Utilisateurs inscrits</h2>
+        {% if utilisateurs %}
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th><th>Nom</th><th>Email</th>
+                    <th>Première connexion</th><th>Dernière connexion</th>
+                    <th>Messages</th><th>Historique</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in utilisateurs %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td><strong>{{ u.nom }}</strong></td>
+                    <td>{{ u.email }}</td>
+                    <td>{{ u.date_inscription }}</td>
+                    <td>{{ u.derniere_connexion or '–' }}</td>
+                    <td>{{ u.nb_messages or 0 }}</td>
+                    <td><button class="btn-voir" onclick="voirHistorique('{{ u.email }}','{{ u.nom }}')">Voir</button></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p style="color:var(--gris);text-align:center;padding:20px;">Aucun utilisateur pour l'instant.</p>
+        {% endif %}
+    </div>
+
+    <!-- MESSAGES RÉCENTS -->
+    <div class="section">
+        <h2>💬 30 derniers messages</h2>
+        {% if messages %}
+            {% for m in messages[-30:] | reverse %}
+            <div class="msg-row">
+                <span class="tag {{ m.auteur }}">{{ 'USER' if m.auteur == 'user' else 'BOT' }}</span>
+                <span class="msg-texte">{{ m.contenu[:100] }}{% if m.contenu|length > 100 %}…{% endif %}</span>
+                <span class="msg-date">{{ m.date }}</span>
+            </div>
+            {% endfor %}
+        {% else %}
+        <p style="color:var(--gris);text-align:center;padding:20px;">Aucun message pour l'instant.</p>
+        {% endif %}
+    </div>
+
+</div>
+
+<!-- MODAL HISTORIQUE -->
+<div id="modal">
+    <div class="modal-box">
+        <h3 id="modal-titre">Historique</h3>
+        <div id="modal-contenu"></div>
+        <button class="btn-fermer" onclick="fermerModal()">✕ Fermer</button>
+    </div>
+</div>
+
+<script>
+async function voirHistorique(email, nom) {
+    document.getElementById("modal-titre").textContent = "Historique de " + nom;
+    document.getElementById("modal-contenu").innerHTML = "<p style='text-align:center;color:#999;padding:20px;'>Chargement...</p>";
+    document.getElementById("modal").classList.add("ouvert");
+    try {
+        var res = await fetch("/admin/messages/" + encodeURIComponent(email));
+        var msgs = await res.json();
+        var zone = document.getElementById("modal-contenu");
+        if (!msgs.length) { zone.innerHTML = "<p style='text-align:center;color:#999;padding:20px;'>Aucun message.</p>"; return; }
+        zone.innerHTML = "";
+        msgs.forEach(function(m) {
+            var div = document.createElement("div");
+            div.className = "m-ligne " + m.auteur;
+            var txt = m.contenu.replace(/\*\*(.*?)\*\*/g,"<strong>$1</strong>").replace(/\n/g,"<br>");
+            div.innerHTML =
+                '<div class="m-av">' + (m.auteur==="bot"?"🤖":"👤") + '</div>' +
+                '<div><div class="m-bulle ' + m.auteur + '">' + txt + '</div>' +
+                '<div class="m-date">' + m.date + '</div></div>';
+            zone.appendChild(div);
+        });
+    } catch(e) {
+        document.getElementById("modal-contenu").innerHTML = "<p style='color:red;text-align:center;'>Erreur de chargement.</p>";
+    }
+}
+function fermerModal() { document.getElementById("modal").classList.remove("ouvert"); }
+document.getElementById("modal").addEventListener("click", function(e){ if(e.target===this) fermerModal(); });
+</script>
+</body>
+</html>

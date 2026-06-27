@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connexion – SantéBot Burkina Faso</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Nunito:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        :root { --vert:#1B7A3E; --vert-clair:#2EA55A; --or:hsl(325,71%,52%); --fond:#F0F4F1; --gris:#6B7A72; --gris-clair:#E5EDE8; }
+
+        body {
+            font-family:'Nunito',sans-serif;
+            background: linear-gradient(135deg, var(--vert) 0%, #0d4a25 100%);
+            min-height:100vh;
+            display:flex;
+            flex-direction:column;
+            align-items:center;
+            justify-content:center;
+            padding:20px;
+        }
+
+        .logo-top { font-size:64px; margin-bottom:12px; }
+
+        .titre-top {
+            font-family:'Poppins',sans-serif;
+            color:white;
+            font-size:1.6rem;
+            font-weight:700;
+            margin-bottom:4px;
+            text-align:center;
+        }
+
+        .sous-titre {
+            color:rgba(255,255,255,0.75);
+            font-size:0.85rem;
+            margin-bottom:32px;
+            text-align:center;
+        }
+
+        .box {
+            background:white;
+            padding:36px 32px;
+            border-radius:20px;
+            box-shadow:0 24px 64px rgba(0,0,0,0.25);
+            width:100%;
+            max-width:400px;
+        }
+
+        .box h2 {
+            font-family:'Poppins',sans-serif;
+            color:var(--vert);
+            font-size:1.2rem;
+            font-weight:700;
+            margin-bottom:6px;
+            text-align:center;
+        }
+
+        .box .desc {
+            color:var(--gris);
+            font-size:0.82rem;
+            text-align:center;
+            margin-bottom:24px;
+        }
+
+        .champ { margin-bottom:16px; }
+
+        .champ label {
+            display:block;
+            font-size:0.8rem;
+            font-weight:700;
+            color:var(--vert);
+            text-transform:uppercase;
+            letter-spacing:0.5px;
+            margin-bottom:6px;
+        }
+
+        .champ input {
+            width:100%;
+            padding:13px 16px;
+            border:2px solid var(--gris-clair);
+            border-radius:12px;
+            font-family:'Nunito',sans-serif;
+            font-size:0.95rem;
+            outline:none;
+            transition:border-color 0.2s;
+            color:#2d3e35;
+        }
+
+        .champ input:focus { border-color:var(--vert-clair); }
+
+        button[type="submit"] {
+            width:100%;
+            padding:14px;
+            background:linear-gradient(135deg, var(--vert), var(--vert-clair));
+            color:white;
+            border:none;
+            border-radius:12px;
+            font-family:'Poppins',sans-serif;
+            font-size:1rem;
+            font-weight:600;
+            cursor:pointer;
+            transition:transform 0.15s, box-shadow 0.15s;
+            box-shadow:0 4px 15px rgba(27,122,62,0.35);
+            margin-top:6px;
+        }
+
+        button[type="submit"]:hover {
+            transform:translateY(-2px);
+            box-shadow:0 6px 20px rgba(27,122,62,0.4);
+        }
+
+        .note {
+            margin-top:16px;
+            font-size:0.74rem;
+            color:#bbb;
+            text-align:center;
+        }
+
+        .footer-login {
+            color:rgba(255,255,255,0.5);
+            font-size:0.72rem;
+            margin-top:28px;
+            text-align:center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="logo-top">🏥</div>
+    <div class="titre-top">SantéBot Burkina Faso</div>
+    <div class="sous-titre">Chatbot d'information sur la santé publique</div>
+
+    <div class="box">
+        <h2>Bienvenue !</h2>
+        <p class="desc">Entrez vos informations pour commencer la consultation</p>
+
+        <form method="POST">
+            <div class="champ">
+                <label>👤 Votre prénom / nom</label>
+                <input type="text" name="nom" placeholder="Ex : Moussa Kaboré" required autocomplete="name">
+            </div>
+            <div class="champ">
+                <label>📧 Votre adresse email</label>
+                <input type="email" name="email" placeholder="Ex : moussa@email.com" required autocomplete="email">
+            </div>
+            <button type="submit">Commencer la consultation →</button>
+        </form>
+
+        <p class="note">🔒 Vos informations sont confidentielles et sécurisées</p>
+    </div>
+
+    <div class="footer-login">
+        Université Virtuelle du Burkina Faso – Licence 3 – 2025/2026
+    </div>
+
+</body>
+</html>
